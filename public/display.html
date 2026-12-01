@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart TV Display | Live Photo Slideshow</title>
+  <link rel="stylesheet" href="/css/theme.css">
+</head>
+<body style="background: #f8fafc; color: #0f172a; overflow: hidden; user-select: none;">
+  <!-- TV Container -->
+  <div class="tv-container" id="tvContainer">
+    <!-- Blurred Background Ambient Layer -->
+    <div class="tv-background-blur" id="backgroundBlur"></div>
+
+    <!-- Active Slide Content Layer (Dual Image Buffer for Flawless Crossfade) -->
+    <div class="tv-slide-wrapper">
+      <img id="slideImageA" class="tv-slide-image" alt="Slideshow photo A">
+      <img id="slideImageB" class="tv-slide-image" alt="Slideshow photo B">
+
+      <!-- Standby / Ambient QR Card (Shown when no photos exist) -->
+      <div id="standbyCard" class="glass-panel tv-standby-card" style="display: none; z-index: 5; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);">
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: #eff6ff; border: 1px solid rgba(0, 81, 199, 0.2); color: #0051c7; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">
+          📸 Live Photo Display
+        </div>
+        <h1 style="font-size: 2rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; margin-bottom: 0.5rem;">
+          Welcome to the Event!
+        </h1>
+        <p style="color: #64748b; font-size: 1.05rem; max-width: 440px; margin: 0 auto 1.25rem; line-height: 1.5;">
+          Scan the QR code with your smartphone camera to upload and see your photos live on this screen.
+        </p>
+        <img id="qrCodeImg" class="tv-qr-image" alt="Scan QR Code to Upload">
+        <p id="qrUrlText" style="color: #0051c7; font-weight: 700; font-size: 0.95rem; background: #f8fafc; border: 1px solid #e2e8f0; display: inline-block; padding: 0.35rem 0.9rem; border-radius: 8px;"></p>
+      </div>
+    </div>
+
+    <!-- Live Reactions Floating Emoji Layer -->
+    <div class="tv-reactions-layer" id="tvReactionsLayer"></div>
+
+    <!-- Top Left: Live Status & Venue Tag -->
+    <div class="tv-overlay-top-left">
+      <div class="tv-live-pill" id="tvBrandPill">
+        <div class="tv-live-dot"></div>
+        <span id="tvEventNameText">Live Event Slideshow</span>
+      </div>
+      <button id="fullscreenBtn" class="tv-fs-btn" title="Toggle Fullscreen (F11)">⛶ Fullscreen</button>
+      <button id="audioToggleBtn" class="tv-fs-btn" style="display: none !important;" aria-hidden="true">🔇 Music: Off</button>
+      <div id="volumeControlGroup" style="display: none !important;" aria-hidden="true">
+        <span id="volumeIcon">🔈</span>
+        <input type="range" id="volumeSlider" min="0" max="100" value="40">
+        <button id="customBgmBtn" class="tv-fs-btn">🎵 Pick Song</button>
+      </div>
+      <input type="file" id="bgmFileInput" accept="audio/*" style="display: none;">
+      <audio id="bgmAudio" loop preload="auto" src="/audio/bgm.mp3"></audio>
+    </div>
+
+    <!-- Top Right: Up Next Queue Status (Auto-hides on idle) -->
+    <div class="tv-overlay-top-right">
+      <div id="upNextPill" class="tv-up-next-pill" style="display: none;">
+        <span>Up Next: <strong id="upNextText"></strong></span>
+      </div>
+    </div>
+
+    <!-- Persistent Floating Corner QR Badge (Permanently visible on screen, NEVER hidden when controls/sound hide) -->
+    <div id="cornerQrBadge" class="tv-corner-qr" title="Scan with smartphone camera to add your photos! Click to expand (Key: Q)">
+      <img id="cornerQrImg" src="" alt="Scan QR to upload">
+      <div class="tv-corner-qr-meta">
+        <span class="tv-corner-qr-title">📸 Add Photos</span>
+        <span class="tv-corner-qr-sub">Scan with Phone</span>
+      </div>
+    </div>
+
+    <!-- Floating Interactive Control Bar (Auto-hides on idle, appears on mouse move / remote touch) -->
+    <div class="tv-control-bar" id="tvControlBar">
+      <button id="tvPrevBtn" class="tv-ctrl-btn" title="Previous Slide (← Left Arrow)">⏮</button>
+      <button id="tvPlayPauseBtn" class="tv-ctrl-btn" title="Play / Pause (Spacebar / P)">⏸</button>
+      <button id="tvNextBtn" class="tv-ctrl-btn" title="Next Slide (→ Right Arrow)">⏭</button>
+
+      <div class="tv-speed-selector" title="Change slide duration">
+        <span style="font-size: 0.75rem; color: var(--text-muted); margin-right: 0.2rem;">⏱️ Speed:</span>
+        <button class="tv-speed-chip" data-speed="3">3s</button>
+        <button class="tv-speed-chip active" data-speed="6">6s</button>
+        <button class="tv-speed-chip" data-speed="10">10s</button>
+      </div>
+
+      <button id="tvRefreshBtn" class="tv-ctrl-btn" title="Refresh Reel">🔄</button>
+    </div>
+
+    <!-- Bottom Overlay: Visitor Info & Progress -->
+    <div class="tv-overlay-bottom" id="bottomOverlay" style="display: none;">
+      <div class="tv-visitor-card">
+        <h2 id="visitorNameHeading">
+          <span id="visitorNameText">Visitor</span>
+          <span id="returningBadge" class="tv-badge-returning" style="display: none;">⭐ Returning Visitor</span>
+          <span id="slideTypeBadge" class="tv-badge-slide-type">New Photo</span>
+        </h2>
+        <div class="tv-meta-info">
+          <span id="slideCounterText">Photo 1 of 1</span>
+          <span>•</span>
+          <span id="sessionDetailsText">Uploaded just now</span>
+        </div>
+      </div>
+
+      <!-- Slide Duration Progress Bar (Seconds bar) -->
+      <div id="tvProgressGroup" class="tv-progress-group" style="text-align: right;">
+        <div class="tv-progress-container">
+          <div id="progressBar" class="tv-progress-bar"></div>
+        </div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.3rem;">
+          Press <kbd style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 3px;">→</kbd> or <kbd style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 3px;">Space</kbd> to skip
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas Confetti Layer for Celebrations -->
+    <canvas id="confettiCanvas" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 120;"></canvas>
+
+    <!-- Celebration Arrival Banner (Pops up when a new visitor batch starts) -->
+    <div id="celebrationBanner" style="display: none; position: absolute; top: 30%; z-index: 100; text-align: center; width: 100%; pointer-events: none; animation: popIn 0.5s ease;">
+      <div style="display: inline-block; background: #ffffff; border: 2px solid #0051c7; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16); padding: 1.5rem 3rem; border-radius: 16px;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.25rem;">✨</div>
+        <h1 id="celebrationTitle" style="color: #0f172a; font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem;"></h1>
+        <p id="celebrationSubtitle" style="color: #0051c7; font-size: 1.2rem; font-weight: 600;"></p>
+      </div>
+    </div>
+
+    <!-- Live Announcement Banner (Broadcast from Admin) -->
+    <div id="announcementBanner" style="display: none; position: absolute; top: 18%; z-index: 115; text-align: center; width: 100%; pointer-events: none; animation: popIn 0.5s ease;">
+      <div style="display: inline-block; max-width: 82%; background: #ffffff; border: 2px solid #0051c7; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16); padding: 1.5rem 3.5rem; border-radius: 16px;">
+        <div id="announcementIcon" style="font-size: 2.8rem; margin-bottom: 0.25rem;">📢</div>
+        <h1 id="announcementTitle" style="color: #0f172a; font-size: 2rem; font-weight: 800; margin-bottom: 0.4rem; letter-spacing: 0.3px;">Live Announcement</h1>
+        <p id="announcementText" style="color: #0051c7; font-size: 1.35rem; font-weight: 600; line-height: 1.4; margin: 0;"></p>
+      </div>
+    </div>
+
+    <!-- Expanded QR Code Overlay (For distant guests in the hall) -->
+    <div id="expandedQrOverlay" class="tv-expanded-qr-overlay" style="display: none;">
+      <div class="glass-panel tv-expanded-qr-card">
+        <button id="closeExpandedQrBtn" class="tv-qr-close-btn">&times;</button>
+        <div style="font-size: 2.8rem; margin-bottom: 0.25rem;">📸</div>
+        <h2 style="font-size: 1.85rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem;">
+          Add Your Photos to the Screen!
+        </h2>
+        <p style="color: #64748b; font-size: 1rem; max-width: 440px; margin: 0 auto 1.25rem;">
+          Open your smartphone camera and point it at this QR code to upload up to 5 photos live onto this smart TV screen.
+        </p>
+        <img id="expandedQrImg" class="tv-qr-image" style="width: 230px; height: 230px; border-radius: 12px; background: #ffffff; border: 1px solid #e2e8f0; padding: 10px; margin: 0 auto; display: block;" alt="Scan to Upload">
+        <p id="expandedQrUrl" style="color: #0051c7; font-weight: 700; font-size: 1.05rem; margin-top: 0.85rem; word-break: break-all;"></p>
+        <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.6rem;">
+          Press <kbd style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #0f172a; padding: 2px 6px; border-radius: 4px;">Q</kbd> or click ✕ to close
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+
+  <!-- Socket.IO Client -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/live-display.js"></script>
+</body>
+</html>

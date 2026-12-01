@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+public/uploads/*
+!public/uploads/.gitkeep
+public/audio/*
+!public/audio/.gitkeep
+coverage/
+.DS_Store
+*.log
