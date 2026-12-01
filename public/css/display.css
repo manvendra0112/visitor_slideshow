@@ -1,0 +1,508 @@
+/* ==========================================================================
+   ShowDeck Studio — Smart TV Gallery Display (Light Theme)
+   ========================================================================== */
+
+:root {
+  --tv-canvas: #f4f6f9;
+  --tv-surface: rgba(255, 255, 255, 0.94);
+  --tv-surface-solid: #ffffff;
+  --tv-ink: #111827;
+  --tv-ink-sub: #4b5563;
+  --tv-ink-muted: #6b7280;
+  --tv-border: #e5e7eb;
+  --tv-accent: #2563eb;
+  --tv-accent-tint: #eff6ff;
+  --tv-live: #059669;
+  --tv-live-bg: #ecfdf5;
+  --tv-shadow: 0 12px 32px rgba(17, 24, 39, 0.1);
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--tv-canvas);
+  color: var(--tv-ink);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tv-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: var(--tv-canvas);
+  overflow: hidden;
+}
+
+/* Soft light-theme ambient backdrop behind contained photos */
+.tv-background-blur {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(42px) brightness(1.08) saturate(1.1);
+  opacity: 0.28;
+  transform: scale(1.08);
+  transition: background-image 0.8s ease;
+  z-index: 1;
+}
+
+.tv-slide-wrapper {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 2.5rem 6.5rem;
+}
+
+.tv-slide-image {
+  position: absolute;
+  max-width: calc(100vw - 5rem);
+  max-height: calc(100vh - 11rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 16px;
+  box-shadow: 0 20px 56px rgba(17, 24, 39, 0.16);
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.tv-slide-image.active {
+  opacity: 1;
+  z-index: 3;
+}
+
+/* Standby Card */
+.tv-standby-card {
+  position: relative;
+  z-index: 5;
+  max-width: 540px;
+  width: 92%;
+  background: var(--tv-surface-solid);
+  border: 1px solid var(--tv-border);
+  border-radius: 20px;
+  padding: 2.25rem 2rem;
+  text-align: center;
+  box-shadow: var(--tv-shadow);
+}
+
+.tv-standby-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  background: var(--tv-accent-tint);
+  color: var(--tv-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+.tv-standby-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--tv-ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.tv-standby-sub {
+  color: var(--tv-ink-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0 auto 1.25rem;
+  max-width: 420px;
+}
+
+.tv-qr-image {
+  width: 200px;
+  height: 200px;
+  display: block;
+  margin: 0 auto 1rem;
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--tv-border);
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.05);
+}
+
+.tv-qr-url {
+  display: inline-block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--tv-accent);
+  background: var(--tv-canvas);
+  border: 1px solid var(--tv-border);
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+}
+
+/* Top Overlays */
+.tv-overlay-top-left {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.5rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transition: opacity 0.35s ease;
+}
+
+.tv-overlay-top-right {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem;
+  z-index: 20;
+  transition: opacity 0.35s ease;
+}
+
+.tv-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  border-radius: 9999px;
+  padding: 0.42rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--tv-ink);
+  box-shadow: var(--tv-shadow);
+  backdrop-filter: blur(10px);
+}
+
+.tv-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tv-live);
+}
+
+.tv-fs-btn {
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  color: var(--tv-ink-sub);
+  border-radius: 9999px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--tv-shadow);
+  backdrop-filter: blur(10px);
+}
+
+.tv-fs-btn:hover {
+  background: var(--tv-surface-solid);
+  color: var(--tv-ink);
+}
+
+.tv-up-next-pill {
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  border-radius: 9999px;
+  padding: 0.42rem 0.95rem;
+  font-size: 0.82rem;
+  color: var(--tv-ink-sub);
+  box-shadow: var(--tv-shadow);
+  backdrop-filter: blur(10px);
+}
+
+/* Persistent Corner QR Badge */
+.tv-corner-qr {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.5rem;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--tv-surface-solid);
+  border: 1px solid var(--tv-border);
+  border-radius: 12px;
+  padding: 0.45rem 0.75rem 0.45rem 0.45rem;
+  box-shadow: var(--tv-shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.tv-corner-qr:hover {
+  transform: translateY(-2px);
+}
+
+.tv-corner-qr img {
+  width: 54px;
+  height: 54px;
+  border-radius: 6px;
+  display: block;
+}
+
+.tv-corner-qr-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.tv-corner-qr-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--tv-ink);
+}
+
+.tv-corner-qr-sub {
+  font-size: 0.72rem;
+  color: var(--tv-accent);
+  font-weight: 600;
+}
+
+/* Floating Control Dock */
+.tv-control-bar {
+  position: absolute;
+  bottom: 1.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  border-radius: 9999px;
+  padding: 0.35rem 0.6rem;
+  box-shadow: var(--tv-shadow);
+  backdrop-filter: blur(12px);
+  transition: opacity 0.35s ease;
+}
+
+.tv-ctrl-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tv-ink);
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.tv-ctrl-btn:hover {
+  background: var(--tv-canvas);
+}
+
+.tv-speed-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.4rem;
+  border-left: 1px solid var(--tv-border);
+  border-right: 1px solid var(--tv-border);
+}
+
+.tv-speed-chip {
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--tv-border);
+  background: #ffffff;
+  color: var(--tv-ink-sub);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tv-speed-chip.active {
+  background: var(--tv-accent);
+  color: #ffffff;
+  border-color: var(--tv-accent);
+}
+
+/* Bottom Visitor Info & Progress */
+.tv-overlay-bottom {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.5rem;
+  right: 13.5rem;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  pointer-events: none;
+}
+
+.tv-visitor-card {
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  border-radius: 14px;
+  padding: 0.8rem 1.15rem;
+  box-shadow: var(--tv-shadow);
+  backdrop-filter: blur(12px);
+}
+
+.tv-visitor-card h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--tv-ink);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.tv-badge-returning {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.tv-badge-slide-type {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  background: var(--tv-accent-tint);
+  color: var(--tv-accent);
+}
+
+.tv-meta-info {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--tv-ink-muted);
+  margin-top: 0.2rem;
+}
+
+.tv-progress-group {
+  text-align: right;
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  border-radius: 12px;
+  padding: 0.55rem 0.85rem;
+  box-shadow: var(--tv-shadow);
+}
+
+.tv-progress-container {
+  width: 170px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--tv-border);
+  overflow: hidden;
+}
+
+.tv-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--tv-accent);
+  border-radius: 9999px;
+  transition: width 0.25s linear;
+}
+
+.tv-kbd-hint {
+  font-size: 0.72rem;
+  color: var(--tv-ink-muted);
+  margin-top: 0.3rem;
+}
+
+.tv-kbd-hint kbd {
+  background: var(--tv-canvas);
+  border: 1px solid var(--tv-border);
+  color: var(--tv-ink);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+/* Floating Reactions & Banners */
+.tv-reactions-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: hidden;
+}
+
+.tv-banner-wrap {
+  display: none;
+  position: absolute;
+  top: 22%;
+  z-index: 100;
+  text-align: center;
+  width: 100%;
+  pointer-events: none;
+  animation: popIn 0.45s ease;
+}
+
+.tv-banner-card {
+  display: inline-block;
+  max-width: 82%;
+  background: var(--tv-surface-solid);
+  border: 2px solid var(--tv-accent);
+  box-shadow: 0 20px 48px rgba(17, 24, 39, 0.16);
+  padding: 1.5rem 3rem;
+  border-radius: 18px;
+}
+
+/* Expanded QR Overlay */
+.tv-expanded-qr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: rgba(17, 24, 39, 0.45);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.tv-expanded-qr-card {
+  position: relative;
+  max-width: 480px;
+  width: 100%;
+  background: var(--tv-surface-solid);
+  border: 1px solid var(--tv-border);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 24px 56px rgba(17, 24, 39, 0.2);
+}
+
+.tv-qr-close-btn {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--tv-border);
+  background: var(--tv-canvas);
+  color: var(--tv-ink);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}

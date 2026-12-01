@@ -3,736 +3,425 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin & Event Command Center | Smart TV Slideshow</title>
-  <link rel="stylesheet" href="/css/theme.css">
-  <style>
-    :root {
-      --gs-bg: #f8fafc;
-      --gs-surface: #ffffff;
-      --gs-surface-hover: #f1f5f9;
-      --gs-border: #e2e8f0;
-      --gs-border-strong: #cbd5e1;
-      --gs-text: #0f172a;
-      --gs-text-muted: #64748b;
-      --gs-accent: #0051c7;
-    }
-
-    .admin-container {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 1.5rem 1.25rem 3rem;
-    }
-
-    /* Section Headers (Cloudflare Dashboard Style) */
-    .cf-section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
-    }
-    .cf-section-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--gs-text-muted);
-    }
-
-    /* Top KPI Stat Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1.5rem;
-    }
-    @media (max-width: 1180px) {
-      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 760px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 480px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-    }
-    .kpi-card {
-      background: var(--gs-surface);
-      border: 1px solid var(--gs-border);
-      border-radius: 10px;
-      padding: 1rem 1.15rem;
-      position: relative;
-      overflow: hidden;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .kpi-card:hover {
-      border-color: var(--gs-border-strong);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-    .kpi-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--gs-text-muted);
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.4rem;
-    }
-    .kpi-value {
-      font-size: 1.65rem;
-      font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      letter-spacing: -0.02em;
-      color: var(--gs-text);
-      line-height: 1.15;
-      margin-top: 0.5rem;
-    }
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--gs-text-muted);
-      margin-top: 0.4rem;
-      font-weight: 500;
-    }
-
-    /* Grid 2 Column Layout */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    @media (max-width: 960px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .panel-card {
-      background: var(--gs-surface);
-      border: 1px solid var(--gs-border);
-      padding: 1.25rem;
-      border-radius: 10px;
-    }
-
-    /* Live Preview Screen */
-    .live-monitor-box {
-      display: flex;
-      gap: 1rem;
-      background: var(--gs-bg);
-      border: 1px solid var(--gs-border);
-      border-radius: 10px;
-      padding: 0.9rem;
-      margin-top: 0.85rem;
-      align-items: center;
-    }
-    @media (max-width: 600px) {
-      .live-monitor-box { flex-direction: column; align-items: flex-start; }
-    }
-    .live-preview-img-wrapper {
-      width: 160px;
-      height: 100px;
-      background: #f1f5f9;
-      border-radius: 8px;
-      overflow: hidden;
-      flex-shrink: 0;
-      position: relative;
-      border: 1px solid var(--gs-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .live-preview-img-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .live-dot-pulse {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: #ffffff;
-      padding: 2px 7px;
-      border-radius: 9999px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #059669;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    }
-    .live-dot-pulse span {
-      width: 6px;
-      height: 6px;
-      background: #10b981;
-      border-radius: 50%;
-      animation: pulse 1.8s infinite;
-    }
-
-    /* Controls Row */
-    .controls-row {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-top: 0.9rem;
-    }
-
-    /* Photo Moderation Grid */
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-    .photo-card {
-      background: var(--gs-surface);
-      border: 1px solid var(--gs-border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .photo-card:hover {
-      border-color: var(--gs-border-strong);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-    }
-    .photo-card img {
-      width: 100%;
-      height: 155px;
-      object-fit: cover;
-      cursor: zoom-in;
-      border-bottom: 1px solid var(--gs-border);
-    }
-    .photo-meta {
-      padding: 0.85rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .badge-status {
-      display: inline-block;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      font-weight: 600;
-      margin-bottom: 0.4rem;
-    }
-    .badge-active { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); }
-    .badge-hidden { background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25); }
-
-    /* Filter & Search Bar */
-    .filter-bar {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 0.9rem;
-      background: var(--gs-bg);
-      padding: 0.65rem 0.85rem;
-      border-radius: 10px;
-      border: 1px solid var(--gs-border);
-    }
-    .filter-chips {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-    .filter-chip {
-      background: var(--gs-surface);
-      border: 1px solid var(--gs-border);
-      color: var(--gs-text-muted);
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.15s ease;
-    }
-    .filter-chip.active, .filter-chip:hover {
-      background: var(--gs-accent);
-      color: #ffffff;
-      border-color: var(--gs-accent);
-    }
-
-    /* Tables */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 0.85rem;
-      font-size: 13px;
-    }
-    th, td {
-      padding: 0.65rem 0.9rem;
-      text-align: left;
-      border-bottom: 1px solid var(--gs-border);
-    }
-    th {
-      background: var(--gs-bg);
-      color: var(--gs-text-muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 11px;
-      letter-spacing: 0.04em;
-    }
-    tbody tr:hover {
-      background: var(--gs-surface-hover);
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(6px);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-    .modal-content {
-      background: var(--gs-surface);
-      color: var(--gs-text);
-      border: 1px solid var(--gs-border);
-      border-radius: 12px;
-      max-width: 650px;
-      width: 100%;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
-    }
-    .modal-header {
-      padding: 0.9rem 1.25rem;
-      border-bottom: 1px solid var(--gs-border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .modal-body {
-      padding: 1.25rem;
-      text-align: center;
-    }
-    .modal-body img {
-      max-width: 100%;
-      max-height: 55vh;
-      border-radius: 8px;
-      object-fit: contain;
-      border: 1px solid var(--gs-border);
-    }
-
-    /* Toast */
-    .admin-toast {
-      position: fixed;
-      bottom: 1.5rem;
-      right: 1.5rem;
-      background: var(--gs-surface);
-      border: 1px solid var(--gs-border);
-      border-left: 4px solid var(--gs-accent);
-      border-radius: 8px;
-      padding: 0.85rem 1.25rem;
-      color: var(--gs-text);
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
-      z-index: 1100;
-      display: none;
-      font-size: 13px;
-      animation: slideIn 0.25s ease;
-    }
-    @keyframes slideIn {
-      from { transform: translateX(100%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-  </style>
+  <meta name="theme-color" content="#ffffff">
+  <title>ShowDeck Studio | Visitor Slideshow Control Panel</title>
+  <link rel="stylesheet" href="/css/panel.css">
 </head>
 <body>
-  <!-- Header -->
-  <header class="app-header">
-    <a href="/console" class="brand">
-      ⚙️ <span>Event Command Center</span>
-      <span class="badge">Moderator</span>
+  <!-- Sticky Top Bar -->
+  <header class="studio-header">
+    <a href="/console" class="studio-brand">
+      <div class="studio-logo" aria-hidden="true">SD</div>
+      <div class="studio-brand-text">
+        <span class="studio-brand-title">ShowDeck Studio</span>
+        <span class="studio-brand-sub">Visitor Slideshow Control Panel</span>
+      </div>
     </a>
-    <div style="display: flex; align-items: center; gap: 0.75rem;">
-      <span id="socketStatusDot" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; color: #059669; font-weight: 600; background: rgba(16, 185, 129, 0.12); padding: 0.2rem 0.6rem; border-radius: 9999px;">
-        <span style="width: 7px; height: 7px; background: #059669; border-radius: 50%;"></span> Relay Connected
+
+    <div class="header-actions">
+      <span id="socketStatusBadge" class="relay-pill">
+        <span class="relay-dot" aria-hidden="true"></span>
+        <span id="socketStatusText">Relay Connected</span>
       </span>
-      <nav class="nav-links">
-        <a href="/" class="nav-link" target="_blank">📸 Visitor Upload</a>
-        <a href="/display" class="nav-link" target="_blank" style="color: #0051c7; font-weight: 700;">📺 Smart TV Screen</a>
-        <button id="adminLogoutBtn" class="btn btn-secondary btn-sm" style="display: none; padding: 0.3rem 0.65rem; font-size: 0.78rem;" title="Lock Admin Session">🔒 Lock</button>
-      </nav>
+      <a href="/" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Visitor Portal</a>
+      <a href="/display" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Smart TV Screen</a>
+      <button type="button" id="adminLogoutBtn" class="btn btn-secondary btn-sm" hidden>Lock Panel</button>
     </div>
   </header>
 
-  <main class="admin-container">
-    <!-- Auth Barrier (Prompts if key not saved) -->
-    <div id="authPanel" class="glass-panel panel-card" style="max-width: 440px; margin: 4rem auto; text-align: center;">
-      <div style="font-size: 2.8rem; margin-bottom: 0.5rem;">🔐</div>
-      <h2 style="margin-bottom: 0.5rem; font-size: 1.5rem; font-weight: 800;">Admin Authentication</h2>
-      <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.5rem;">
-        Enter your Admin Pass Key to manage live broadcasts, moderation, and event branding.
+  <!-- Auth Barrier -->
+  <main id="authPanel" class="auth-stage">
+    <section class="auth-card" aria-labelledby="authHeading">
+      <div class="auth-icon" aria-hidden="true">🔐</div>
+      <h1 id="authHeading" class="auth-title">Host Panel Sign-In</h1>
+      <p class="auth-desc">
+        Enter your event host pass key to control the live slideshow, moderate uploads, and review visitor consent records.
       </p>
 
-      <form id="authForm">
-        <div class="form-group" style="position: relative; margin-bottom: 1rem;">
-          <input type="password" id="adminKeyInput" placeholder="Enter Admin Pass Key" required autocomplete="current-password" style="text-align: center; font-size: 1.1rem; letter-spacing: 2px; padding-right: 2.5rem;">
-          <button type="button" id="togglePasswordVisibilityBtn" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--text-secondary); padding: 4px;" title="Show / Hide Pass Key">👁️</button>
+      <form id="authForm" class="panel-stack">
+        <div class="field-group">
+          <label for="adminKeyInput" class="field-label">Admin Pass Key <span class="req-star">*</span></label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="adminKeyInput"
+              class="input"
+              placeholder="Enter host pass key"
+              required
+              autocomplete="current-password"
+            >
+            <button
+              type="button"
+              id="togglePasswordVisibilityBtn"
+              class="password-toggle"
+              aria-label="Show or hide pass key"
+              title="Show / Hide Pass Key"
+            >👁️</button>
+          </div>
         </div>
-        <button type="submit" id="authBtn" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">Unlock Command Center</button>
+        <button type="submit" id="authBtn" class="btn btn-primary">Unlock Control Panel</button>
       </form>
 
-      <div style="margin-top: 1.25rem; font-size: 0.8rem; color: var(--text-muted); background: #f8fafc; padding: 0.75rem; border-radius: 6px; text-align: left; line-height: 1.5;">
-        <div>🔑 <strong>Default Master Key:</strong> <code>admin123</code> (For event hosts)</div>
-        <div style="margin-top: 0.45rem; color: #64748b; font-size: 0.76rem; border-top: 1px dashed #e2e8f0; padding-top: 0.45rem;">
-          💡 <strong>Looking for Visitor PIN?</strong> If you want to delete or manage your uploaded photos with your 4-digit PIN, please open the <a href="/" style="color: #0051c7; text-decoration: underline; font-weight: 600;">Photo Upload Page</a> and click the <em>"Delete My Photos"</em> tab.
+      <div class="auth-hint-box">
+        <div><strong>Default Host Key:</strong> <code>admin123</code></div>
+        <div>
+          Are you a visitor managing your own photos? Use your 4-digit PIN on the
+          <a href="/" style="color: var(--brand-primary); font-weight: 600;">Visitor Upload Portal</a>.
         </div>
       </div>
-    </div>
-
-    <!-- Main Dashboard Section -->
-    <div id="dashboardSection" style="display: none;">
-
-      <!-- Top KPI Stats Row -->
-      <div class="cf-section-header">
-        <div class="cf-section-title">
-          <span>📊</span>
-          <span>Live Event Telemetry</span>
-        </div>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-title">📸 Total Photos</div>
-          <div class="kpi-value" id="kpiTotalPhotos">0</div>
-          <div class="kpi-sub"><span id="kpiActivePhotos" style="color: #059669; font-weight: 700;">0</span> active on TV</div>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-title">👥 Unique Visitors</div>
-          <div class="kpi-value" id="kpiTotalVisitors">0</div>
-          <div class="kpi-sub"><span id="kpiReturningVisitors" style="color: #0051c7; font-weight: 700;">0</span> returning guests</div>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-title">⏳ Waiting Queue</div>
-          <div class="kpi-value" id="kpiQueueCount">0</div>
-          <div class="kpi-sub">batches queued for broadcast</div>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-title">⏱️ Slide Speed</div>
-          <div class="kpi-value" id="kpiSlideDuration">6s</div>
-          <div class="kpi-sub">playback interval per photo</div>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-title">🎨 Active Theme</div>
-          <div class="kpi-value" id="kpiThemeName" style="font-size: 1.4rem; text-transform: capitalize; margin-top: 0.35rem;">Ocean Blue</div>
-          <div class="kpi-sub" id="kpiTransitionName">Ken Burns</div>
-        </div>
-      </div>
-
-      <!-- Row 1: Live Monitor & Playback Deck -->
-      <div class="grid-2">
-        <!-- Live Playback Controls & Status -->
-        <div class="glass-panel panel-card">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <h2 style="font-size: 1.25rem; font-weight: 700;">📺 Live Screen Monitor</h2>
-              <p style="color: var(--text-secondary); font-size: 0.85rem;">Real-time feed of what is currently playing on Smart TV displays.</p>
-            </div>
-            <button id="refreshStatsBtn" class="btn btn-secondary btn-sm" title="Refresh metrics">🔄 Sync</button>
-          </div>
-
-          <!-- Live Visual Monitor Box -->
-          <div class="live-monitor-box">
-            <div class="live-preview-img-wrapper">
-              <div class="live-dot-pulse"><span></span> LIVE</div>
-              <img id="liveSlideThumb" src="/images/standby-preview.svg" alt="Live screen slide" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'100\' fill=\'%231e293b\'><rect width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'55%25\' fill=\'%2364748b\' text-anchor=\'middle\' font-size=\'12\'>Waiting for uploads</text></svg>'">
-            </div>
-            <div style="flex: 1;">
-              <div id="liveSlideVisitor" style="font-size: 1.25rem; font-weight: 800; color: #0051c7;">Standby Screen</div>
-              <div id="liveSlideMeta" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">Showing QR code standby reel</div>
-              <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                <span id="liveStatusBadge" class="badge-status badge-active">Live Broadcasting</span>
-                <span id="liveSpeedBadge" style="font-size: 0.72rem; color: var(--text-muted);">⏱️ 6s per slide</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Playback Controls Buttons -->
-          <div class="controls-row">
-            <button id="prevBtn" class="btn btn-secondary btn-sm">⏮️ Previous</button>
-            <button id="pauseToggleBtn" class="btn btn-secondary btn-sm">⏸️ Pause</button>
-            <button id="skipBtn" class="btn btn-secondary btn-sm">⏭️ Next</button>
-            <button id="clearQueueBtn" class="btn btn-danger btn-sm">🗑️ Clear Queue</button>
-          </div>
-
-          <!-- Duration Slider -->
-          <div style="margin-top: 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-              <label for="durationSlider" style="font-size: 0.85rem; font-weight: 600; margin: 0;">Slide Display Duration:</label>
-              <strong id="durationDisplay" style="color: #0051c7; font-size: 0.95rem;">6s</strong>
-            </div>
-            <input type="range" id="durationSlider" min="2" max="30" value="6" style="width: 100%; accent-color: var(--accent);">
-            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem;">
-              <span>⚡ Fast (2s)</span>
-              <span>Standard (6s)</span>
-              <span>Cinematic (30s)</span>
-            </div>
-          </div>
-
-          <!-- Admin Emoji Cheering Bar -->
-          <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
-            <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.4rem;">
-              ✨ Moderator Cheer: Send floating reactions to the TV screen:
-            </label>
-            <div style="display: flex; gap: 0.5rem;">
-              <button class="btn btn-secondary btn-sm admin-react-btn" data-emoji="❤️" style="font-size: 1.1rem; padding: 0.25rem 0.65rem;">❤️</button>
-              <button class="btn btn-secondary btn-sm admin-react-btn" data-emoji="🔥" style="font-size: 1.1rem; padding: 0.25rem 0.65rem;">🔥</button>
-              <button class="btn btn-secondary btn-sm admin-react-btn" data-emoji="🎉" style="font-size: 1.1rem; padding: 0.25rem 0.65rem;">🎉</button>
-              <button class="btn btn-secondary btn-sm admin-react-btn" data-emoji="👏" style="font-size: 1.1rem; padding: 0.25rem 0.65rem;">👏</button>
-              <button class="btn btn-secondary btn-sm admin-react-btn" data-emoji="⭐" style="font-size: 1.1rem; padding: 0.25rem 0.65rem;">⭐</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Live Announcement Broadcaster -->
-        <div class="glass-panel panel-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-          <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-              <span style="font-size: 1.4rem;">📢</span>
-              <h2 style="font-size: 1.25rem; font-weight: 700;">Smart TV Announcement</h2>
-            </div>
-            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">
-              Broadcast a banner alert or reminder directly onto all connected smart TV screens with an audio chime!
-            </p>
-
-            <form id="announcementForm">
-              <div style="display: grid; grid-template-columns: 1fr 140px; gap: 0.75rem;">
-                <div class="form-group" style="margin-bottom: 0.75rem;">
-                  <label for="announcementTitleInput">Banner Title</label>
-                  <input type="text" id="announcementTitleInput" placeholder="e.g. Dinner Alert / Keynote" value="📢 Event Announcement">
-                </div>
-                <div class="form-group" style="margin-bottom: 0.75rem;">
-                  <label for="announcementIconSelect">Icon</label>
-                  <select id="announcementIconSelect">
-                    <option value="📢">📢 Loudspeaker</option>
-                    <option value="🍽️">🍽️ Dinner / Food</option>
-                    <option value="🏆">🏆 Award / Winner</option>
-                    <option value="🎉">🎉 Celebration</option>
-                    <option value="⏰">⏰ Time Alert</option>
-                    <option value="✨">✨ Special VIP</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-group" style="margin-bottom: 0.75rem;">
-                <label for="announcementMessageInput">Message to Display <span class="req">*</span></label>
-                <textarea id="announcementMessageInput" rows="3" placeholder="e.g. Dinner is now served in Banquet Hall B! Please proceed to the dining area." required style="width: 100%; resize: vertical;"></textarea>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  <label for="announcementDurationSelect" style="font-size: 0.8rem; margin: 0; color: var(--text-muted);">Duration:</label>
-                  <select id="announcementDurationSelect" style="padding: 0.25rem 0.5rem; font-size: 0.82rem;">
-                    <option value="6">6 Seconds</option>
-                    <option value="10" selected>10 Seconds</option>
-                    <option value="15">15 Seconds</option>
-                    <option value="25">25 Seconds</option>
-                  </select>
-                </div>
-                <button type="submit" id="broadcastBtn" class="btn btn-primary btn-sm">
-                  🚀 Broadcast to TV
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div style="background: #eff6ff; border: 1px dashed rgba(0, 81, 199, 0.35); border-radius: 8px; padding: 0.65rem 0.85rem; margin-top: 1rem; font-size: 0.78rem; color: #0051c7; font-weight: 500;">
-            💡 Announcements immediately pop up in full view over photos with a distinct sound chime.
-          </div>
-        </div>
-      </div>
-
-      <!-- Event Branding & Customization Settings -->
-      <div class="glass-panel panel-card" style="margin-bottom: 1.5rem;">
-        <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem;">🎨 Event Branding & Visual Theme Studio</h2>
-        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
-          Customize the event name, tagline, color palette, and transition animations live across all TV screens without restart.
-        </p>
-
-        <form id="brandingForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem;">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="brandEventName">Event Name</label>
-            <input type="text" id="brandEventName" placeholder="e.g. Annual Tech Summit 2026">
-          </div>
-
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="brandEventTagline">Tagline / Subtitle</label>
-            <input type="text" id="brandEventTagline" placeholder="e.g. Share your memories on the big screen">
-          </div>
-
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="brandThemeColor">Theme Color Accent</label>
-            <select id="brandThemeColor">
-              <option value="blue">Ocean Blue (Default)</option>
-              <option value="purple">Royal Purple</option>
-              <option value="emerald">Emerald Glow</option>
-              <option value="rose">Rose Gold</option>
-              <option value="amber">Sunset Amber</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="brandTransition">Transition Animation</label>
-            <select id="brandTransition">
-              <option value="kenburns">Ken Burns Pan & Zoom</option>
-              <option value="3d-flip">3D Card Flip</option>
-              <option value="zoom">Dynamic Zoom</option>
-              <option value="smooth-fade">Smooth Crossfade</option>
-            </select>
-          </div>
-
-          <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-top: 0.5rem;">
-            <button type="submit" id="saveBrandingBtn" class="btn btn-primary btn-sm">💾 Save & Apply Live</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Admin Pass Key & Security Settings -->
-      <div class="glass-panel panel-card" style="margin-bottom: 1.75rem;">
-        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-          <span style="font-size: 1.4rem;">🔑</span>
-          <h2 style="font-size: 1.25rem; font-weight: 700;">Admin Pass Key & Security</h2>
-        </div>
-        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
-          Update your Admin Pass Key dynamically without editing the server <code>.env</code> file or restarting the server.
-        </p>
-
-        <form id="changePassKeyForm" style="display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;">
-          <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 240px; position: relative;">
-            <label for="newAdminKeyInput">New Admin Pass Key</label>
-            <input type="password" id="newAdminKeyInput" placeholder="Enter new pass key (min 4 characters)" required minlength="4" style="padding-right: 2.5rem;">
-            <button type="button" id="toggleNewKeyVisibilityBtn" style="position: absolute; right: 8px; bottom: 8px; background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--text-secondary); padding: 4px;" title="Show / Hide Pass Key">👁️</button>
-          </div>
-          <button type="submit" id="savePassKeyBtn" class="btn btn-primary btn-sm" style="padding: 0.55rem 1.25rem;">
-            Update Pass Key
-          </button>
-        </form>
-      </div>
-
-      <!-- Photos Moderation Grid -->
-      <div class="glass-panel panel-card" style="margin-bottom: 1.75rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-          <div>
-            <h2 style="font-size: 1.25rem; font-weight: 700;">📸 Uploaded Photos & Moderation</h2>
-            <p style="color: var(--text-secondary); font-size: 0.85rem;">Instantly hide inappropriate photos or restore previously moderated ones.</p>
-          </div>
-          <button id="refreshPhotosBtn" class="btn btn-secondary btn-sm">🔄 Refresh Photos</button>
-        </div>
-
-        <!-- Filter & Search Toolbar -->
-        <div class="filter-bar">
-          <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1; max-width: 320px;">
-            <span style="font-size: 0.9rem;">🔍</span>
-            <input type="text" id="photoSearchInput" placeholder="Search by visitor name..." style="padding: 0.3rem 0.6rem; font-size: 0.85rem; width: 100%;">
-          </div>
-          <div class="filter-chips">
-            <button class="filter-chip active" data-filter="all">All (<span id="countFilterAll">0</span>)</button>
-            <button class="filter-chip" data-filter="active">Active (<span id="countFilterActive">0</span>)</button>
-            <button class="filter-chip" data-filter="hidden">Hidden (<span id="countFilterHidden">0</span>)</button>
-          </div>
-        </div>
-
-        <div id="photosGrid" class="photo-grid">
-          <p style="color: var(--text-muted); grid-column: 1/-1;">Loading photos...</p>
-        </div>
-      </div>
-
-      <!-- Visitor Directory Table -->
-      <div class="glass-panel panel-card" style="margin-bottom: 1.75rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-          <div>
-            <h2 style="font-size: 1.25rem; font-weight: 700;">👥 Registered Visitors Directory</h2>
-            <p style="color: var(--text-secondary); font-size: 0.85rem;">Identified visitors, visit frequencies, and public display consent status.</p>
-          </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <input type="text" id="visitorSearchInput" placeholder="Filter by name / email / phone..." style="padding: 0.35rem 0.75rem; font-size: 0.82rem; min-width: 220px;">
-            <button id="exportVisitorsBtn" class="btn btn-secondary btn-sm" title="Download visitors list as CSV file">
-              📥 Export CSV
-            </button>
-          </div>
-        </div>
-
-        <div style="overflow-x: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Visitor Name</th>
-                <th>Identifier (Phone/Email)</th>
-                <th>Pass Key / PIN</th>
-                <th>Total Visits</th>
-                <th>Consent Status</th>
-                <th>First Visited</th>
-                <th>Latest Visited</th>
-              </tr>
-            </thead>
-            <tbody id="visitorsTableBody">
-              <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading visitors...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Privacy Audit Log -->
-      <div class="glass-panel panel-card">
-        <h2 style="font-size: 1.25rem; font-weight: 700;">🛡️ Privacy & Consent Audit Trail</h2>
-        <p style="color: var(--text-secondary); font-size: 0.85rem;">Immutable compliance log of consent grants, withdrawals, photo purges, and moderation takedowns.</p>
-
-        <div style="overflow-x: auto; max-height: 380px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Action</th>
-                <th>Visitor ID</th>
-                <th>Compliance Details</th>
-              </tr>
-            </thead>
-            <tbody id="auditLogsBody">
-              <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading audit logs...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <!-- Photo Full-Screen Inspection Modal -->
-  <div id="photoModal" class="modal-backdrop">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="modalPhotoTitle" style="font-size: 1.1rem; font-weight: 700;">Photo Inspection</h3>
-        <button id="closeModalBtn" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+  <!-- Main Studio Workspace -->
+  <div id="dashboardSection" class="studio-workspace" hidden>
+    <!-- Left Navigation Rail -->
+    <aside class="studio-rail" aria-label="Control panel sections">
+      <div class="studio-tablist" focusgroup="tablist nomemory" aria-label="Control panel views">
+        <button type="button" class="studio-tab" id="tab-deck" role="tab" aria-selected="true" focusgroupstart data-panel="panel-deck">
+          <span>📺</span><span>Live Deck</span>
+        </button>
+        <button type="button" class="studio-tab" id="tab-photos" role="tab" aria-selected="false" data-panel="panel-photos">
+          <span>🖼️</span><span>Moderation</span>
+        </button>
+        <button type="button" class="studio-tab" id="tab-visitors" role="tab" aria-selected="false" data-panel="panel-visitors">
+          <span>👥</span><span>Visitors &amp; Consent</span>
+        </button>
+        <button type="button" class="studio-tab" id="tab-settings" role="tab" aria-selected="false" data-panel="panel-settings">
+          <span>🎨</span><span>Branding &amp; Security</span>
+        </button>
+        <button type="button" class="studio-tab" id="tab-audit" role="tab" aria-selected="false" data-panel="panel-audit">
+          <span>🛡️</span><span>Privacy Audit</span>
+        </button>
       </div>
-      <div class="modal-body">
-        <img id="modalPhotoImg" src="" alt="Full Inspection Photo">
-        <div id="modalPhotoMeta" style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary); text-align: left; background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 6px;"></div>
-      </div>
-      <div style="padding: 1rem 1.25rem; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 0.5rem;" id="modalActions">
-      </div>
-    </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="studio-stage">
+      <!-- PANEL 1: Live Deck -->
+      <section id="panel-deck" role="tabpanel" aria-labelledby="tab-deck" tabindex="0">
+        <div class="panel-stack">
+          <!-- KPI Telemetry Strip -->
+          <div class="kpi-strip">
+            <article class="kpi-tile">
+              <div class="kpi-label">Total Photos</div>
+              <div class="kpi-number" id="kpiTotalPhotos">0</div>
+              <div class="kpi-meta"><span id="kpiActivePhotos">0</span> active on TV</div>
+            </article>
+            <article class="kpi-tile">
+              <div class="kpi-label">Unique Visitors</div>
+              <div class="kpi-number" id="kpiTotalVisitors">0</div>
+              <div class="kpi-meta"><span id="kpiReturningVisitors">0</span> returning</div>
+            </article>
+            <article class="kpi-tile">
+              <div class="kpi-label">Waiting Queue</div>
+              <div class="kpi-number" id="kpiQueueCount">0</div>
+              <div class="kpi-meta">batches queued</div>
+            </article>
+            <article class="kpi-tile">
+              <div class="kpi-label">Slide Duration</div>
+              <div class="kpi-number" id="kpiSlideDuration">6s</div>
+              <div class="kpi-meta">per photo</div>
+            </article>
+            <article class="kpi-tile">
+              <div class="kpi-label">Display Theme</div>
+              <div class="kpi-number" id="kpiThemeName" style="font-size: 1.15rem; text-transform: capitalize;">Blue</div>
+              <div class="kpi-meta" id="kpiTransitionName">kenburns</div>
+            </article>
+          </div>
+
+          <div class="split-2">
+            <!-- Live TV Monitor & Playback -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Live TV Monitor</h2>
+                  <p class="card-subtitle">Real-time playback state and remote deck controls.</p>
+                </div>
+                <button type="button" id="refreshStatsBtn" class="btn btn-secondary btn-sm">🔄 Sync</button>
+              </div>
+
+              <div class="monitor-frame">
+                <div class="monitor-thumb-wrap">
+                  <span class="live-chip">LIVE</span>
+                  <img id="liveSlideThumb" alt="Current Smart TV slide preview">
+                </div>
+                <div>
+                  <div id="liveSlideVisitor" style="font-size: 1.05rem; font-weight: 700;">Standby Screen</div>
+                  <div id="liveSlideMeta" style="font-size: 0.84rem; color: var(--ink-muted); margin-top: 0.2rem;">Waiting for visitor uploads</div>
+                  <div style="margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span id="liveStatusBadge" class="status-pill standby">Standby Reel</span>
+                    <span id="liveSpeedBadge" style="font-size: 0.76rem; color: var(--ink-muted);">⏱️ 6s per slide</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="playback-bar">
+                <button type="button" id="prevBtn" class="btn btn-secondary btn-sm">⏮️ Previous</button>
+                <button type="button" id="pauseToggleBtn" class="btn btn-secondary btn-sm">⏸️ Pause</button>
+                <button type="button" id="skipBtn" class="btn btn-secondary btn-sm">⏭️ Next</button>
+                <button type="button" id="clearQueueBtn" class="btn btn-danger btn-sm">🗑️ Clear Queue</button>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <label for="durationSlider">Slide Display Duration</label>
+                  <strong id="durationDisplay" style="color: var(--brand-primary);">6s</strong>
+                </div>
+                <input type="range" id="durationSlider" class="slider-input" min="2" max="30" value="6">
+                <div class="slider-scale">
+                  <span>Fast (2s)</span>
+                  <span>Standard (6s)</span>
+                  <span>Slow (30s)</span>
+                </div>
+              </div>
+
+              <div class="cheer-bar">
+                <span style="font-size: 0.8rem; color: var(--ink-muted); font-weight: 600;">Send TV Reaction:</span>
+                <div class="cheer-buttons">
+                  <button type="button" class="btn btn-secondary btn-sm cheer-btn" data-emoji="❤️" aria-label="Send heart reaction">❤️</button>
+                  <button type="button" class="btn btn-secondary btn-sm cheer-btn" data-emoji="🔥" aria-label="Send fire reaction">🔥</button>
+                  <button type="button" class="btn btn-secondary btn-sm cheer-btn" data-emoji="🎉" aria-label="Send party reaction">🎉</button>
+                  <button type="button" class="btn btn-secondary btn-sm cheer-btn" data-emoji="👏" aria-label="Send clap reaction">👏</button>
+                  <button type="button" class="btn btn-secondary btn-sm cheer-btn" data-emoji="⭐" aria-label="Send star reaction">⭐</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Live Announcement Broadcaster -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Smart TV Announcement</h2>
+                  <p class="card-subtitle">Overlay a timed banner message on all connected TV displays.</p>
+                </div>
+              </div>
+
+              <form id="announcementForm" class="panel-stack">
+                <div class="settings-grid">
+                  <div class="field-group">
+                    <label for="announcementTitleInput" class="field-label">Banner Title</label>
+                    <input type="text" id="announcementTitleInput" class="input" value="Event Announcement" placeholder="e.g. Keynote Starting">
+                  </div>
+                  <div class="field-group">
+                    <label for="announcementIconSelect" class="field-label">Icon</label>
+                    <select id="announcementIconSelect" class="select">
+                      <option value="📢">📢 Announcement</option>
+                      <option value="🍽️">🍽️ Dining</option>
+                      <option value="🏆">🏆 Award</option>
+                      <option value="🎉">🎉 Celebration</option>
+                      <option value="⏰">⏰ Schedule</option>
+                      <option value="✨">✨ Highlight</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="announcementMessageInput" class="field-label">Message <span class="req-star">*</span></label>
+                  <textarea id="announcementMessageInput" class="textarea" rows="3" placeholder="Write the message to display on the Smart TV..." required></textarea>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <label for="announcementDurationSelect" class="field-label">Duration:</label>
+                    <select id="announcementDurationSelect" class="select" style="width: auto;">
+                      <option value="6">6 seconds</option>
+                      <option value="10" selected>10 seconds</option>
+                      <option value="15">15 seconds</option>
+                      <option value="25">25 seconds</option>
+                    </select>
+                  </div>
+                  <button type="submit" id="broadcastBtn" class="btn btn-primary">Broadcast to TV</button>
+                </div>
+              </form>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: Photo Moderation -->
+      <section id="panel-photos" role="tabpanel" aria-labelledby="tab-photos" hidden="until-found">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Uploaded Photos &amp; Moderation</h2>
+              <p class="card-subtitle">Click any photo to inspect metadata, or hide/restore it on the live TV reel.</p>
+            </div>
+            <button type="button" id="refreshPhotosBtn" class="btn btn-secondary btn-sm">🔄 Refresh</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <label for="photoSearchInput" class="sr-only">Search photos by visitor or filename</label>
+              <input type="search" id="photoSearchInput" class="input" placeholder="Search by visitor name or file...">
+            </div>
+            <div class="chip-group" role="group" aria-label="Filter photos by status">
+              <button type="button" class="chip-btn active" data-filter="all">All (<span id="countFilterAll">0</span>)</button>
+              <button type="button" class="chip-btn" data-filter="active">Active (<span id="countFilterActive">0</span>)</button>
+              <button type="button" class="chip-btn" data-filter="hidden">Hidden (<span id="countFilterHidden">0</span>)</button>
+            </div>
+          </div>
+
+          <div id="photosGrid" class="photo-grid">
+            <div class="empty-box">Loading uploaded photos...</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- PANEL 3: Visitors & Consent -->
+      <section id="panel-visitors" role="tabpanel" aria-labelledby="tab-visitors" hidden="until-found">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Registered Visitors &amp; Consent Directory</h2>
+              <p class="card-subtitle">Returning visitor tracking, visit counts, and public display consent status.</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <label for="visitorSearchInput" class="sr-only">Filter visitors</label>
+              <input type="search" id="visitorSearchInput" class="input" placeholder="Filter by name or identifier..." style="width: 220px;">
+              <button type="button" id="exportVisitorsBtn" class="btn btn-secondary btn-sm">📥 Export CSV</button>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="visitorsTableCaption" class="table-wrapper">
+            <table class="data-table visitors-table">
+              <caption id="visitorsTableCaption">Visitor directory with identification, PIN, and consent status</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Visitor Name</th>
+                  <th scope="col">Identifier</th>
+                  <th scope="col">PIN</th>
+                  <th scope="col">Visits</th>
+                  <th scope="col">Consent</th>
+                  <th scope="col">First Visited</th>
+                  <th scope="col">Latest Visited</th>
+                </tr>
+              </thead>
+              <tbody id="visitorsTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--ink-muted);">Loading visitors...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- PANEL 4: Branding & Security -->
+      <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden="until-found">
+        <div class="panel-stack">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Event Branding &amp; Display Theme</h2>
+                <p class="card-subtitle">Changes apply immediately across connected Smart TV displays.</p>
+              </div>
+            </div>
+
+            <form id="brandingForm" class="panel-stack">
+              <div class="settings-grid">
+                <div class="field-group">
+                  <label for="brandEventName" class="field-label">Event Name</label>
+                  <input type="text" id="brandEventName" class="input" placeholder="e.g. Spring Showcase 2026">
+                </div>
+                <div class="field-group">
+                  <label for="brandEventTagline" class="field-label">Tagline / Subtitle</label>
+                  <input type="text" id="brandEventTagline" class="input" placeholder="e.g. Share your photos on the big screen">
+                </div>
+                <div class="field-group">
+                  <label for="brandThemeColor" class="field-label">Accent Palette</label>
+                  <select id="brandThemeColor" class="select">
+                    <option value="blue">Ocean Blue (Default)</option>
+                    <option value="purple">Royal Purple</option>
+                    <option value="emerald">Emerald</option>
+                    <option value="rose">Rose</option>
+                    <option value="amber">Amber</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="brandTransition" class="field-label">Slide Transition</label>
+                  <select id="brandTransition" class="select">
+                    <option value="kenburns">Ken Burns Pan &amp; Zoom</option>
+                    <option value="3d-flip">3D Card Flip</option>
+                    <option value="zoom">Dynamic Zoom</option>
+                    <option value="smooth-fade">Smooth Crossfade</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display: flex; justify-content: flex-end;">
+                <button type="submit" id="saveBrandingBtn" class="btn btn-primary">Save &amp; Apply Live</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Admin Pass Key &amp; Security</h2>
+                <p class="card-subtitle">Rotate the host pass key without restarting the server.</p>
+              </div>
+            </div>
+
+            <form id="changePassKeyForm" class="inline-form-row">
+              <div class="field-group" style="flex: 1; min-width: 240px;">
+                <label for="newAdminKeyInput" class="field-label">New Admin Pass Key (min 4 characters)</label>
+                <div class="password-wrap">
+                  <input type="password" id="newAdminKeyInput" class="input" placeholder="Enter new pass key" required minlength="4">
+                  <button type="button" id="toggleNewKeyVisibilityBtn" class="password-toggle" aria-label="Show or hide new pass key">👁️</button>
+                </div>
+              </div>
+              <button type="submit" id="savePassKeyBtn" class="btn btn-primary">Update Pass Key</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- PANEL 5: Privacy Audit Trail -->
+      <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden="until-found">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Privacy &amp; Consent Audit Trail</h2>
+              <p class="card-subtitle">Chronological log of consent grants, withdrawals, and moderation actions.</p>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="auditTableCaption" class="table-wrapper">
+            <table class="data-table audit-table">
+              <caption id="auditTableCaption">Compliance and moderation audit events</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Timestamp</th>
+                  <th scope="col">Action</th>
+                  <th scope="col">Visitor ID</th>
+                  <th scope="col">Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsBody">
+                <tr><td colspan="4" style="text-align: center; color: var(--ink-muted);">Loading audit logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="adminToast" class="admin-toast"></div>
+  <!-- Native Light-Dismiss Photo Inspection Dialog -->
+  <dialog id="photoDialog" class="photo-dialog" closedby="any" aria-labelledby="dialogPhotoTitle">
+    <div class="dialog-head">
+      <h3 id="dialogPhotoTitle" class="dialog-title">Photo Inspection</h3>
+      <button type="button" id="closeDialogBtn" class="dialog-close" aria-label="Close inspection dialog">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <img id="dialogPhotoImg" class="dialog-image" src="" alt="Full inspection preview">
+      <div id="dialogPhotoMeta" class="dialog-meta-box"></div>
+    </div>
+    <div id="dialogActions" class="dialog-foot"></div>
+  </dialog>
+
+  <!-- Accessible Persistent Toast Region & Screen Reader Live Fallback -->
+  <div id="toastRegion" class="toast-region" role="region" aria-label="Notifications"></div>
+  <div id="srAnnouncer" class="sr-only" aria-live="polite"></div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/event-console.js"></script>
+  <script src="/js/panel.js"></script>
 </body>
 </html>

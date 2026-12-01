@@ -1,32 +1,62 @@
-# Event Photo Hub — Smart TV Live Slideshow
+# ShowDeck Studio — Visitor Photo Slideshow
 
-A real-time event photo slideshow web app built with **Node.js**, **Express**, **Socket.IO**, and vanilla **HTML5 / CSS3 / ES6 JavaScript**. Guests scan a QR code on the venue Smart TV to upload photos from their phones, which immediately appear in the live slideshow.
+A real-time event photo slideshow web application built with **Node.js**, **Express**, **Socket.IO**, **SQLite**, and **HTML5 / CSS3 / ES6 JavaScript** in a unified light-theme UI. Visitors scan a QR code on the venue Smart TV, enter their name and photos, and immediately see their photos play on the live display—including previous photos when they visit again.
 
 ---
 
-## Panels & Routes
+## Application Views & Routes
 
-| Panel | Route | Files | Purpose |
+| View | Route | Key Files | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Guest Upload Portal** | `/` | `public/portal.html`, `public/js/guest-portal.js` | Mobile-first upload portal where guests enter their name & contact, upload up to 5 photos (JPG/PNG/WEBP, 10MB max), send live emoji reactions, use 1-click Digital Pass auto-fill, or delete their photos using a 4-digit PIN. |
-| **Smart TV Display** | `/display` | `public/display.html`, `public/js/live-display.js` | Full-screen crossfade slideshow synced in real time via Socket.IO. Shows arrival banners, "Up Next" queue status, floating emoji reactions, standby QR code when idle, and a clean edge-to-edge fullscreen mode. |
-| **Event Console (Admin)** | `/console` | `public/console.html`, `public/js/event-console.js` | Live moderation and control dashboard with 5 real-time KPIs, live TV screen preview, playback & slide-duration controls, photo moderation (search/filter/hide/restore), visitor directory with CSV export, live announcement broadcaster, and branding/theme studio. |
+| **Visitor Upload Portal** | `/` | `public/portal.html`, `public/css/portal.css`, `public/js/guest-portal.js` | Mobile-friendly portal where guests enter their name & optional contact, upload up to 5 photos (JPG/PNG/WEBP, 10 MB max), confirm public display consent, send live emoji reactions, use a Returning Visitor Pass, or permanently delete their photos with a 4-digit PIN. |
+| **Smart TV Display** | `/display` | `public/display.html`, `public/css/display.css`, `public/js/live-display.js` | Full-screen light-theme gallery display synced in real time via Socket.IO. Shows visitor arrival banners, returning-visitor badges, "Up Next" queue status, floating emoji reactions, and a standby QR code when idle. |
+| **Host Control Panel** | `/console` | `public/console.html`, `public/css/panel.css`, `public/js/panel.js` | PIN/key-protected studio dashboard with 5 telemetry KPIs, live TV monitor, playback controls, slide-duration slider, photo moderation (search/filter/inspect/hide/restore), visitor & consent directory with CSV export, live TV announcements, branding settings, and privacy audit log. |
 
 ---
 
-## How to Run
+## Tech Stack
 
-1. **Install dependencies** (first time only):
+- **Backend:** Node.js, Express 5, Socket.IO 4, Multer (multipart uploads), `qrcode`
+- **Database:** SQLite 3 (WAL mode enabled for concurrent reads/writes)
+- **Frontend:** Vanilla HTML5, CSS3 (light theme with `@container` queries, native `<dialog>`, Popover API), ES6 JavaScript
+- **Testing:** Jest 30 + Supertest 7
+
+---
+
+## Setup & Run Instructions
+
+1. **Install dependencies:**
    ```bash
    npm install
    ```
 
-2. **Start the server**:
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env` and update `ADMIN_API_KEY` (never commit `.env`):
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Start the server:**
    ```bash
    npm start
    ```
 
-3. **Open in browser** (default port `3000`):
-   - **Guest Upload Portal**: http://localhost:3000/
-   - **Smart TV Display**: http://localhost:3000/display
-   - **Event Console (Admin)**: http://localhost:3000/console
+4. **Open in browser** (default port `3000`):
+   - **Visitor Upload Portal:** http://localhost:3000/
+   - **Smart TV Display:** http://localhost:3000/display
+   - **Host Control Panel:** http://localhost:3000/console (default host key: `admin123` if `ADMIN_API_KEY` is not set)
+   - **Health Check:** http://localhost:3000/api/health
+
+5. **Run automated tests:**
+   ```bash
+   npm test
+   ```
+
+---
+
+## Additional Documentation
+
+- [ASSUMPTIONS.md](./ASSUMPTIONS.md) — Design decisions, returning visitor identification, privacy/consent, file validation, and concurrency handling
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Tech stack rationale, SQLite data model, and system diagrams
+- [AI_LOG.md](./AI_LOG.md) — Key AI prompts, mistakes caught, and fixes applied
+- [.env.example](./.env.example) — Environment variable placeholders
